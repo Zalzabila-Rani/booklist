@@ -1,0 +1,16 @@
+com\booklist\service\UserService.class
+com\booklist\controller\BookController.class
+com\booklist\service\BookService.class
+com\booklist\entity\User.class
+com\booklist\config\PasswordEncoderConfig.class
+com\booklist\config\SecurityConfig.class
+com\booklist\entity\BookStatus.class
+com\booklist\service\UserServiceImpl.class
+com\booklist\service\BookServiceImpl.class
+com\booklist\repository\UserRepository.class
+com\booklist\repository\BookRepository.class
+com\booklist\controller\AuthController.class
+com\booklist\dto\RegisterDto.class
+com\booklist\dto\BookDto.class
+com\booklist\BooklistApplication.class
+com\booklist\entity\Book.class

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.title + ' – Booklist'}">Detail Buku – Booklist</title>
+    <meta name="description" th:content="${'Detail buku ' + book.title + ' di Booklist'}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="app-body">
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNavbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/books}">
+            <i class="bi bi-book-half fs-4"></i>
+            <span class="fw-bold">Booklist</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <span class="nav-link text-white-50">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span sec:authentication="name">User</span>
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/books}">
+                        <i class="bi bi-arrow-left me-1"></i>Kembali
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="btn btn-outline-light btn-sm px-3">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Detail Card -->
+    <div class="card detail-card border-0 shadow">
+        <div class="row g-0">
+            <!-- Cover Column -->
+            <div class="col-12 col-md-4 detail-cover-col">
+                <div class="detail-cover-wrapper">
+                    <img th:if="${book.coverUrl != null and !book.coverUrl.isEmpty()}"
+                         th:src="${book.coverUrl}"
+                         th:alt="${book.title}"
+                         class="detail-cover-img"
+                         onerror="this.onerror=null;this.src='https://placehold.co/300x420/6366f1/ffffff?text=No+Cover'">
+                    <div th:if="${book.coverUrl == null or book.coverUrl.isEmpty()}"
+                         class="detail-cover-placeholder d-flex align-items-center justify-content-center w-100 h-100"
+                         style="min-height: 380px;">
+                        <i class="bi bi-book display-1 text-white" style="opacity:0.5;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Column -->
+            <div class="col-12 col-md-8">
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- Status Badge -->
+                    <div class="mb-3">
+                        <span class="status-pill"
+                              th:classappend="${book.status.name() == 'WANT_TO_READ'} ? ' pill-want' : (${book.status.name() == 'READING'} ? ' pill-reading' : ' pill-done')">
+                            <i th:classappend="${book.status.name() == 'WANT_TO_READ'} ? 'bi bi-bookmark-fill' : (${book.status.name() == 'READING'} ? 'bi bi-book-half' : 'bi bi-check-circle-fill')"
+                               class="me-1"></i>
+                            <span th:text="${book.status.name() == 'WANT_TO_READ'} ? 'Ingin Dibaca' : (${book.status.name() == 'READING'} ? 'Sedang Dibaca' : 'Selesai Dibaca')">Status</span>
+                        </span>
+                    </div>
+
+                    <!-- Title -->
+                    <h1 class="detail-title fw-bold mb-2" th:text="${book.title}">Judul Buku</h1>
+
+                    <!-- Author -->
+                    <p class="text-muted fs-5 mb-3">
+                        <i class="bi bi-person me-1"></i>
+                        <span th:text="${book.author}">Penulis</span>
+                    </p>
+
+                    <!-- Meta Info Row -->
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <!-- Genre -->
+                        <div th:if="${book.genre != null and !book.genre.isEmpty()}" class="detail-meta-item">
+                            <i class="bi bi-tag me-1"></i>
+                            <span th:text="${book.genre}">Genre</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Description -->
+                    <div th:if="${book.description != null and !book.description.isEmpty()}" class="mb-4">
+                        <h6 class="fw-semibold text-white-50 text-uppercase small mb-2">
+                            <i class="bi bi-text-paragraph me-1"></i>Deskripsi
+                        </h6>
+                        <p class="detail-description" th:text="${book.description}">Deskripsi buku...</p>
+                    </div>
+
+                    <!-- Update Status Section -->
+                    <div class="progress-section rounded-3 p-3 mb-4">
+                        <h6 class="fw-semibold mb-3">
+                            <i class="bi bi-activity me-1 text-primary"></i>Update Status Membaca
+                        </h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:each="s : ${statuses}" th:action="@{/books/{id}/status(id=${book.id})}" method="post" class="d-inline">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="status" th:value="${s.name()}">
+                                <button type="submit"
+                                        class="btn btn-sm px-3 py-2"
+                                        th:classappend="${book.status == s} ? ' btn-active-status' : ' btn-inactive-status'"
+                                        th:disabled="${book.status == s}">
+                                    <i th:classappend="${s.name() == 'WANT_TO_READ'} ? 'bi bi-bookmark' : (${s.name() == 'READING'} ? 'bi bi-book-half' : 'bi bi-check-circle')"
+                                       class="me-1"></i>
+                                    <span th:text="${s.name() == 'WANT_TO_READ'} ? 'Ingin Dibaca' : (${s.name() == 'READING'} ? 'Sedang Dibaca' : 'Selesai')"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-3 pt-2">
+                        <a th:href="@{/books/{id}/edit(id=${book.id})}" class="btn btn-warning px-4 py-2 fw-semibold" id="editBookBtn">
+                            <i class="bi bi-pencil-square me-2"></i>Edit Buku
+                        </a>
+                        <button type="button" class="btn btn-outline-danger px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#deleteModal" id="deleteBookBtn">
+                            <i class="bi bi-trash3 me-2"></i>Hapus Buku
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Konfirmasi Hapus
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Apakah Anda yakin ingin menghapus buku:</p>
+                <p class="fw-bold fs-5" th:text="${book.title}">Judul Buku</p>
+                <p class="text-muted small mb-0">Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
+                <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" class="d-inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="btn btn-danger px-4 fw-semibold">
+                        <i class="bi bi-trash3 me-1"></i>Ya, Hapus
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(el => {
+            const bsAlert = new bootstrap.Alert(el);
+            bsAlert.close();
+        });
+    }, 4000);
+</script>
+</body>
+</html>
